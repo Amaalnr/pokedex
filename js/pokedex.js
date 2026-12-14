@@ -142,8 +142,25 @@ function normalize(text) {
  * @returns {Pokemon[]}
  */
 function getVisiblePokemons() {
-  // TODO ★★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 2, section « getVisiblePokemons ».
-  return allPokemons;
+  // 1. Filtrer allPokemons selon la recherche normalisée (sans accents ni majuscules)
+  // 2. Copier puis trier selon criteria.sort ("name" ou "number") sans muter allPokemons
+  // 3. Renvoyer la liste résultante
+  const normalizedQuery = normalize(criteria.query.trim());
+
+  const filtered = normalizedQuery
+    ? allPokemons.filter((pokemon) =>
+      normalize(pokemon.name).includes(normalizedQuery)
+    )
+    : allPokemons;
+
+  const sorted = [...filtered];
+  if (criteria.sort === 'name') {
+    sorted.sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+  } else {
+    sorted.sort((a, b) => a.id - b.id);
+  }
+
+  return sorted;
 }
 
 /** Fourni : affiche la liste selon les critères actuels. */
@@ -171,7 +188,37 @@ function refreshList() {
  *   - elles ont besoin de showDetail et de currentPokemon.
  */
 function setupList() {
-  // TODO ★★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 2, section « setupList ».
+  // 1. Écouter la saisie dans #search pour filtrer et rafraîchir la liste
+  searchInput.addEventListener('input', () => {
+    criteria.query = searchInput.value;
+    refreshList();
+  });
+
+  // 2. Écouter le clic sur #sort pour basculer le tri ("number" / "name") et l'accessibilité
+  sortButton.addEventListener('click', () => {
+    if (criteria.sort === 'number') {
+      criteria.sort = 'name';
+      sortButton.textContent = 'A';
+      sortButton.setAttribute('aria-label', 'Trier par numéro');
+    } else {
+      criteria.sort = 'number';
+      sortButton.textContent = '#';
+      sortButton.setAttribute('aria-label', 'Trier par nom');
+    }
+    refreshList();
+  });
+
+  // 3. Déléguer le clic sur #pokemon-list vers la carte (.card) cliquée
+  listElement.addEventListener('click', (event) => {
+    const card = event.target.closest('.card');
+    if (!card) return;
+
+    const id = Number(card.dataset.id);
+    if (!Number.isNaN(id)) {
+      showDetail(id);
+    }
+  });
+
   // TODO ★★★ Les flèches de la fiche : voir la spécification au-dessus de cette fonction. Indices : page de l'étape 2, section « Les flèches ».
 }
 
