@@ -164,7 +164,15 @@ function formatWeight(hectograms) {
  * @returns {string}
  */
 function getDescription(descriptions) {
-  // TODO ★★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « getDescription ».
+
+  const frenchEntries = descriptions.filter((item) => item.language === 'fr');
+  const lastEntry = frenchEntries[frenchEntries.length - 1];
+  if (!lastEntry) return '';
+
+  return lastEntry.flavor_text
+    .replace(/[\n\f]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 /**
