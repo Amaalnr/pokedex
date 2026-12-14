@@ -116,7 +116,8 @@ function getImage(sprites) {
  * @returns {string}
  */
 function formatHeight(decimeters) {
-  // TODO ★★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « formatHeight et formatWeight ».
+  const meters = (decimeters / 10).toFixed(1).replace('.', ',');
+  return `${meters} m`;
 }
 
 /**
@@ -134,7 +135,8 @@ function formatHeight(decimeters) {
  * @returns {string}
  */
 function formatWeight(hectograms) {
-  // TODO ★★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « formatHeight et formatWeight ».
+  const kilos = (hectograms / 10).toFixed(1).replace('.', ',');
+  return `${kilos} kg`;
 }
 
 /**
