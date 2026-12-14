@@ -142,17 +142,22 @@ function normalize(text) {
  * @returns {Pokemon[]}
  */
 function getVisiblePokemons() {
-  // 1. Filtrer allPokemons selon la recherche normalisée (sans accents ni majuscules)
-  // 2. Copier puis trier selon criteria.sort ("name" ou "number") sans muter allPokemons
-  // 3. Renvoyer la liste résultante
-  const normalizedQuery = normalize(criteria.query.trim());
+  // 1. Nettoyer la requête : retirer un éventuel "#" au début, puis normaliser
+  const rawQuery = criteria.query.trim().replace(/^#/, '');
+  const normalizedQuery = normalize(rawQuery);
 
+  // 2. Filtrer par nom OU par numéro (ex. "007", "7", "#007")
   const filtered = normalizedQuery
-    ? allPokemons.filter((pokemon) =>
-      normalize(pokemon.name).includes(normalizedQuery)
-    )
+    ? allPokemons.filter((pokemon) => {
+        const matchesName = normalize(pokemon.name).includes(normalizedQuery);
+        const matchesNumber =
+          pokemon.number.includes(normalizedQuery) ||
+          String(pokemon.id) === normalizedQuery;
+        return matchesName || matchesNumber;
+      })
     : allPokemons;
 
+  // 3. Trier une copie sans modifier allPokemons
   const sorted = [...filtered];
   if (criteria.sort === 'name') {
     sorted.sort((a, b) => a.name.localeCompare(b.name, 'fr'));
@@ -162,7 +167,6 @@ function getVisiblePokemons() {
 
   return sorted;
 }
-
 /** Fourni : affiche la liste selon les critères actuels. */
 function refreshList() {
   renderList(getVisiblePokemons());
@@ -188,13 +192,13 @@ function refreshList() {
  *   - elles ont besoin de showDetail et de currentPokemon.
  */
 function setupList() {
-  // 1. Écouter la saisie dans #search pour filtrer et rafraîchir la liste
+  // 1. Recherche : met à jour criteria.query à chaque saisie et rafraîchit la liste
   searchInput.addEventListener('input', () => {
     criteria.query = searchInput.value;
     refreshList();
   });
 
-  // 2. Écouter le clic sur #sort pour basculer le tri ("number" / "name") et l'accessibilité
+  // 2. Tri : bascule entre "number" et "name", met à jour le texte et l'aria-label
   sortButton.addEventListener('click', () => {
     if (criteria.sort === 'number') {
       criteria.sort = 'name';
@@ -208,7 +212,7 @@ function setupList() {
     refreshList();
   });
 
-  // 3. Déléguer le clic sur #pokemon-list vers la carte (.card) cliquée
+  // 3. Clic sur une carte : délégation d'événements sur listElement
   listElement.addEventListener('click', (event) => {
     const card = event.target.closest('.card');
     if (!card) return;
@@ -218,8 +222,33 @@ function setupList() {
       showDetail(id);
     }
   });
-}
 
+  // 4. Flèches de la fiche : Pokémon précédent / suivant par numéro (id), quel que soit le tri ou la recherche
+  const prevButton = document.querySelector('#detail-prev');
+  const nextButton = document.querySelector('#detail-next');
+
+  prevButton?.addEventListener('click', () => {
+    if (!currentPokemon) return;
+    const orderedByNumber = [...allPokemons].sort((a, b) => a.id - b.id);
+    const index = orderedByNumber.findIndex(
+      (item) => item.id === currentPokemon.id
+    );
+    if (index > 0) {
+      showDetail(orderedByNumber[index - 1].id);
+    }
+  });
+
+  nextButton?.addEventListener('click', () => {
+    if (!currentPokemon) return;
+    const orderedByNumber = [...allPokemons].sort((a, b) => a.id - b.id);
+    const index = orderedByNumber.findIndex(
+      (item) => item.id === currentPokemon.id
+    );
+    if (index !== -1 && index < orderedByNumber.length - 1) {
+      showDetail(orderedByNumber[index + 1].id);
+    }
+  });
+}
 /**
  * Fourni : la pastille d'un type, pour la fiche.
  *   { key: "water", label: "Eau" } donne <li class="type-pill" data-type="water">Eau</li>
@@ -298,13 +327,13 @@ function showDetail(id) {
   }
   currentPokemon = pokemon;
 
-  // 1. Remplir les textes, l'image, la taille, le poids et la description
+  // 1. Nom, numéro, image, poids, taille, description et capacités
   document.querySelector('#detail-name').textContent = pokemon.name;
   document.querySelector('#detail-number').textContent = `#${pokemon.number}`;
 
-  const imageEl = document.querySelector('#detail-image');
-  imageEl.src = pokemon.image;
-  imageEl.alt = pokemon.name;
+  const detailImage = document.querySelector('#detail-image');
+  detailImage.src = pokemon.image;
+  detailImage.alt = pokemon.name;
 
   document.querySelector('#detail-weight').textContent = pokemon.weight;
   document.querySelector('#detail-height').textContent = pokemon.height;
@@ -312,24 +341,24 @@ function showDetail(id) {
   document.querySelector('#detail-abilities').textContent =
     pokemon.abilities.join('\n');
 
-  // 2. Colorer la vue selon le type principal et reconstruire les pastilles de types
+  // 2. Couleur de la fiche (#view-detail) et pastilles de types (#detail-types)
   const detailView = document.querySelector('#view-detail');
   detailView.dataset.type = pokemon.types[0]?.key ?? '';
 
-  const typesContainer = document.querySelector('#detail-types');
-  typesContainer.innerHTML = '';
+  const typesList = document.querySelector('#detail-types');
+  typesList.innerHTML = '';
   pokemon.types.forEach((type) => {
-    typesContainer.append(createTypePill(type));
+    typesList.append(createTypePill(type));
   });
 
-  // 3. Reconstruire les lignes de statistiques
-  const statsContainer = document.querySelector('#detail-stats');
-  statsContainer.innerHTML = '';
+  // 3. Lignes de statistiques (#detail-stats)
+  const statsList = document.querySelector('#detail-stats');
+  statsList.innerHTML = '';
   pokemon.stats.forEach((stat) => {
-    statsContainer.append(createStatRow(stat));
+    statsList.append(createStatRow(stat));
   });
 
-  // 4. Désactiver Précédent / Suivant sur le premier et le dernier Pokémon (par numéro)
+  // 4. Désactiver Précédent / Suivant aux extrémités (ordre par numéro)
   const orderedByNumber = [...allPokemons].sort((a, b) => a.id - b.id);
   const currentIndex = orderedByNumber.findIndex(
     (item) => item.id === pokemon.id
