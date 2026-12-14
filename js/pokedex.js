@@ -218,8 +218,6 @@ function setupList() {
       showDetail(id);
     }
   });
-
-  // TODO ★★★ Les flèches de la fiche : voir la spécification au-dessus de cette fonction. Indices : page de l'étape 2, section « Les flèches ».
 }
 
 /**
@@ -300,8 +298,52 @@ function showDetail(id) {
   }
   currentPokemon = pokemon;
 
-  // TODO ★★★ À toi de jouer : remplis la fiche avec ce Pokémon (spécification ci-dessus).
-  // Pourquoi, découpage et indices : page de l'étape 2, section « showDetail ».
+  // 1. Remplir les textes, l'image, la taille, le poids et la description
+  document.querySelector('#detail-name').textContent = pokemon.name;
+  document.querySelector('#detail-number').textContent = `#${pokemon.number}`;
+
+  const imageEl = document.querySelector('#detail-image');
+  imageEl.src = pokemon.image;
+  imageEl.alt = pokemon.name;
+
+  document.querySelector('#detail-weight').textContent = pokemon.weight;
+  document.querySelector('#detail-height').textContent = pokemon.height;
+  document.querySelector('#detail-description').textContent = pokemon.description;
+  document.querySelector('#detail-abilities').textContent =
+    pokemon.abilities.join('\n');
+
+  // 2. Colorer la vue selon le type principal et reconstruire les pastilles de types
+  const detailView = document.querySelector('#view-detail');
+  detailView.dataset.type = pokemon.types[0]?.key ?? '';
+
+  const typesContainer = document.querySelector('#detail-types');
+  typesContainer.innerHTML = '';
+  pokemon.types.forEach((type) => {
+    typesContainer.append(createTypePill(type));
+  });
+
+  // 3. Reconstruire les lignes de statistiques
+  const statsContainer = document.querySelector('#detail-stats');
+  statsContainer.innerHTML = '';
+  pokemon.stats.forEach((stat) => {
+    statsContainer.append(createStatRow(stat));
+  });
+
+  // 4. Désactiver Précédent / Suivant sur le premier et le dernier Pokémon (par numéro)
+  const orderedByNumber = [...allPokemons].sort((a, b) => a.id - b.id);
+  const currentIndex = orderedByNumber.findIndex(
+    (item) => item.id === pokemon.id
+  );
+  const prevButton = document.querySelector('#detail-prev');
+  const nextButton = document.querySelector('#detail-next');
+
+  if (prevButton) {
+    prevButton.disabled = currentIndex <= 0;
+  }
+  if (nextButton) {
+    nextButton.disabled =
+      currentIndex === -1 || currentIndex >= orderedByNumber.length - 1;
+  }
 
   // Fourni : le bouton de l'équipe (étape 3), puis l'affichage de la fiche.
   updateTeamButton(pokemon);
