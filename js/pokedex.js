@@ -56,7 +56,32 @@ const sortButton = document.querySelector('#sort'); // le bouton de tri (# ou A)
  * @returns {HTMLLIElement}
  */
 function createCard(pokemon) {
-  // TODO ★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 2, section « createCard ».
+
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'card';
+  button.dataset.id = String(pokemon.id);
+
+  const numberSpan = document.createElement('span');
+  numberSpan.className = 'card-number';
+  numberSpan.textContent = `#${pokemon.number}`;
+
+  const image = document.createElement('img');
+  image.className = 'card-image';
+  image.src = pokemon.image;
+  image.alt = '';
+  image.width = 72;
+  image.height = 72;
+
+  const nameSpan = document.createElement('span');
+  nameSpan.className = 'card-name';
+  nameSpan.textContent = pokemon.name;
+
+  button.append(numberSpan, image, nameSpan);
+
+  const li = document.createElement('li');
+  li.append(button);
+  return li;
 }
 
 /**
@@ -75,7 +100,19 @@ function createCard(pokemon) {
  * @param {Pokemon[]} pokemons
  */
 function renderList(pokemons) {
-  // TODO ★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 2, section « renderList ».
+  // 1. Vider listElement avant d'ajouter les cartes
+  // 2. Créer et ajouter une carte par Pokémon
+  // 3. Mettre à jour listStatus selon que la liste est vide ou non
+  listElement.innerHTML = '';
+
+  pokemons.forEach((pokemon) => {
+    listElement.append(createCard(pokemon));
+  });
+
+  listStatus.textContent =
+    pokemons.length === 0
+      ? 'Aucun Pokémon ne correspond à votre recherche.'
+      : '';
 }
 
 /**
