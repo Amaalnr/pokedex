@@ -1,16 +1,11 @@
 <?php
-// Étape 4 : une première page PHP. Le serveur fabrique le HTML, le navigateur ne reçoit que le résultat.
-// Niveaux : ★ facile, ★★ moyen. Fais les TODO dans l'ordre de leurs numéros : 1, 2 et 3 (★), puis 4 et 5 (★★).
+// Étape 5 : le catalogue lit maintenant les Pokémon depuis la base de données via PDO.
+
+require __DIR__ . '/src/db.php';
+require __DIR__ . '/src/pokemon.php';
 
 $pageTitle = 'Catalogue';
-
-// Écrits à la main pour l'instant : à l'étape 5, les Pokémon viendront de la base de données.
-$pokemons = [
-    ['id' => 1, 'name' => 'Bulbizarre', 'type' => 'Plante'],
-    ['id' => 4, 'name' => 'Salamèche', 'type' => 'Feu'],
-    ['id' => 7, 'name' => 'Carapuce', 'type' => 'Eau'],
-    ['id' => 25, 'name' => 'Pikachu', 'type' => 'Électrik'],
-];
+$pokemons = findAllPokemons(getDb());
 
 require __DIR__ . '/partials/header.php';
 ?>
@@ -24,6 +19,6 @@ require __DIR__ . '/partials/header.php';
       <span class="card-name"><?= htmlspecialchars($pokemon['name'], ENT_QUOTES, 'UTF-8') ?></span>
     </div>
   </li>
-<?php endforeach; ?>
+  <?php endforeach; ?>
 </ul>
-<?php require __DIR__ . '/partials/footer.php';
+<?php require __DIR__ . '/partials/footer.php'; ?>
